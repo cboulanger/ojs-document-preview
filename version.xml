@@ -11,8 +11,8 @@
 <version>
 	<application>documentPreview</application>
 	<type>plugins.generic</type>
-	<release>0.2.2.0</release>
-	<date>2026-11-26</date>
+	<release>0.2.3.0</release>
+	<date>2026-12-21</date>
 	<lazy-load>1</lazy-load>
 	<class>DocumentPreviewPlugin</class>
 </version>
