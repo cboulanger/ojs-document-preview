@@ -125,6 +125,8 @@ class DocumentPreviewPlugin extends GenericPlugin
                 'mimeTypes' => ['application/pdf', 'application/x-pdf'],
                 'options' => [
                     'viewerUrl' => "{$ojsBaseUrl}/" . self::PDFJS_VIEWER,
+                    // Changes when OJS updates the viewer, so that browsers don't use an old page
+                    'viewerVersion' => (string) filemtime(Core::getBaseDir() . '/' . self::PDFJS_VIEWER),
                     'locale' => str_replace('_', '-', Locale::getLocale()),
                 ],
                 'notice' => false,

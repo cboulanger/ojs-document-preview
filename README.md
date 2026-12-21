@@ -43,6 +43,8 @@ Why not bundle PDF.js: pdfJsViewer contains the complete PDF.js viewer (about 14
 
 How it works: the dialog shows pdfJsViewer's `pdf.js/web/viewer.html?file=<download link>` in an iframe. The viewer loads the file itself, through the same download link (PDF.js only accepts files from its own server, which the download link is). Unlike the other formats, the viewer is a page with scripts from the OJS server, so the iframe allows scripts and the server's origin (the same as pdfJsViewer's own galley view), but it can't navigate the OJS page. When the viewer starts, the plugin sets its options for the preview: the user's OJS language for the viewer's texts, links in the PDF open in a new tab, JavaScript in the PDF is not run, no entries in the browser's history, and the viewer's stored preferences can't override these settings.
 
+After an OJS update: the viewer's files keep their URLs when OJS updates PDF.js, so a browser could combine old files from its cache with new ones, and the preview would stay empty. The plugin therefore adds a version to the URL of the viewer page and has the browser check its copies of the viewer's scripts and styles with the server before the first PDF preview on a page.
+
 ## Installation
 
 Requirements: OJS 3.5, PHP 8.2 or later; for the PDF preview, the *PDF.js PDF Viewer* plugin (included in OJS).

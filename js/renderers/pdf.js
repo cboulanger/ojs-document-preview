@@ -14,6 +14,12 @@
  * "webviewerloaded"): the OJS user's language, links in the PDF open in a new tab,
  * no JavaScript in the PDF, no entries in the browser's history, and no stored
  * viewer preferences overriding these settings.
+ *
+ * The viewer's files have the same URLs in every PDF.js release. After an OJS update, a
+ * browser may therefore combine files from its cache with new ones, and the viewer stays
+ * empty ("The API version ... does not match the Viewer version ..."). So the URL of the
+ * viewer page contains a version (options.viewerVersion), and the files that the page
+ * loads under fixed URLs are revalidated before the viewer opens.
  */
 (function () {
 	'use strict';
@@ -23,12 +29,36 @@
 		return;
 	}
 	var LINK_TARGET_BLANK = 2;
+	// Files that must be from the same release as the viewer page, relative to it
+	var VIEWER_FILES = ['viewer.css', 'viewer.mjs', '../build/pdf.mjs', '../build/pdf.worker.mjs'];
 	var options = {};
+	var refreshed = null; // promise, once per page load
+
+	/**
+	 * Make the browser check its cached copies of the viewer's files with the server
+	 * (which only sends those that have changed). Never fails: if a file can't be
+	 * loaded, the viewer reports it.
+	 */
+	function refreshViewer(viewerUrl) {
+		if (!refreshed) {
+			var base = new URL(viewerUrl, document.baseURI);
+			refreshed = Promise.all(VIEWER_FILES.map(function (file) {
+				return fetch(new URL(file, base).href, {cache: 'no-cache', credentials: 'same-origin'}).then(function (response) {
+					// Read to the end, so that the browser stores it
+					return response.arrayBuffer();
+				}).catch(function () {});
+			}));
+		}
+		return refreshed;
+	}
 
 	api.register('pdf', {
 		page: function (url, rendererOptions) {
 			options = rendererOptions;
-			return rendererOptions.viewerUrl + '?file=' + encodeURIComponent(url);
+			return refreshViewer(rendererOptions.viewerUrl).then(function () {
+				return rendererOptions.viewerUrl + '?v=' + encodeURIComponent(rendererOptions.viewerVersion || '') +
+					'&file=' + encodeURIComponent(url);
+			});
 		}
 	});
 
